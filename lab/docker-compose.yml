@@ -1,0 +1,126 @@
+# 5G core lab. Everything sits on one internal network: no route to the internet or the host LAN.
+name: fivegtb
+
+x-core: &core
+  image: gradiant/open5gs@sha256:d40e37c2f7d74eebf7f124031c47fe9163e82a829fba75126942cd184b118e4d  # 2.7.7
+  restart: "no"
+  networks: [lab]
+  mem_limit: 128m
+
+x-ran: &ran
+  image: gradiant/ueransim@sha256:39987893b01f13094b44ce71b22ac86bc92a830d652c1b69d9844252d1a2f712  # 3.2.7
+  restart: "no"
+  networks: [lab]
+  mem_limit: 256m
+
+networks:
+  lab:
+    name: fivegtb_lab
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
+          gateway: 172.30.0.1
+
+services:
+  mongodb:
+    image: mongo@sha256:41108d183e972dcbf98d09ed83f6cfc89a471a3f15d06f9d64a95e45d9db8dd2
+    networks: {lab: {ipv4_address: 172.30.0.10}}
+    mem_limit: 384m
+    command: ["--bind_ip_all", "--wiredTigerCacheSizeGB", "0.25"]
+  nrf:
+    <<: *core
+    command: ["/opt/open5gs/bin/open5gs-nrfd"]
+    networks: {lab: {ipv4_address: 172.30.0.11}}
+  scp:
+    <<: *core
+    command: ["/opt/open5gs/bin/open5gs-scpd"]
+    networks: {lab: {ipv4_address: 172.30.0.12}}
+    depends_on: [nrf]
+  udr:
+    <<: *core
+    command: ["/opt/open5gs/bin/open5gs-udrd"]
+    environment: {DB_URI: "mongodb://mongodb/open5gs"}
+    networks: {lab: {ipv4_address: 172.30.0.13}}
+    depends_on: [mongodb, scp]
+  udm:
+    <<: *core
+    command: ["/opt/open5gs/bin/open5gs-udmd"]
+    networks: {lab: {ipv4_address: 172.30.0.14}}
+    depends_on: [scp]
+  ausf:
+    <<: *core
+    command: ["/opt/open5gs/bin/open5gs-ausfd"]
+    networks: {lab: {ipv4_address: 172.30.0.15}}
+    depends_on: [scp]
+  pcf:
+    <<: *core
+    command: ["/opt/open5gs/bin/open5gs-pcfd"]
+    environment: {DB_URI: "mongodb://mongodb/open5gs"}
+    networks: {lab: {ipv4_address: 172.30.0.16}}
+    depends_on: [mongodb, scp]
+  nssf:
+    <<: *core
+    command: ["/opt/open5gs/bin/open5gs-nssfd"]
+    networks: {lab: {ipv4_address: 172.30.0.17}}
+    depends_on: [scp]
+  amf:
+    <<: *core
+    command: ["/opt/open5gs/bin/open5gs-amfd"]
+    networks: {lab: {ipv4_address: 172.30.0.20}}
+    depends_on: [scp]
+  smf:
+    <<: *core
+    command: ["/opt/open5gs/bin/open5gs-smfd"]
+    # The SMF config parses a 4G Gx peer name at start-up; it only has to resolve, nothing listens.
+    extra_hosts: ["pcrf:172.30.0.18"]
+    networks: {lab: {ipv4_address: 172.30.0.21}}
+    depends_on: [scp, upf]
+  upf:
+    <<: *core
+    entrypoint: ["/start-upf.sh"]
+    command: []
+    volumes: ["./scripts/start-upf.sh:/start-upf.sh:ro"]
+    networks: {lab: {ipv4_address: 172.30.0.22}}
+    user: root
+    cap_add: [NET_ADMIN]
+    devices: ["/dev/net/tun:/dev/net/tun"]
+    environment:
+      IPV4_TUN_ADDR: 10.45.0.1/16
+      IPV4_TUN_SUBNET: 10.45.0.0/16
+      IPV6_TUN_ADDR: "2001:db8:cafe::1/48"
+      ENABLE_NAT: "false"
+    sysctls: {net.ipv4.ip_forward: 1, net.ipv6.conf.all.disable_ipv6: 0}
+  gnb:
+    <<: *ran
+    command: ["gnb"]
+    networks: {lab: {ipv4_address: 172.30.0.30}}
+    depends_on: [amf]
+    environment: &ranenv
+      MCC: "999"
+      MNC: "70"
+      TAC: "1"
+      SST: "1"
+      SD: ""
+      N2_IFACE: eth0
+      N3_IFACE: eth0
+      RADIO_IFACE: eth0
+      AMF_HOSTNAME: amf
+      GNB_HOSTNAME: gnb
+  ue-spike:
+    <<: *ran
+    profiles: [spike]
+    command: ["ue"]
+    networks: {lab: {ipv4_address: 172.30.0.40}}
+    depends_on: [gnb]
+    user: root
+    cap_add: [NET_ADMIN]
+    devices: ["/dev/net/tun:/dev/net/tun"]
+    environment:
+      <<: *ranenv
+      MSISDN: "0000000001"
+      KEY: ${SPIKE_UE_KEY:-}
+      OP: ${SPIKE_UE_OPC:-}
+      OP_TYPE: OPC
+      APN: internet

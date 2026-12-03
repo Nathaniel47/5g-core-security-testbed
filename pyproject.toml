@@ -1,0 +1,23 @@
+[project]
+name = "testbed5g"
+version = "0.1.0"
+description = "Software 5G core in Docker with lab-only attacks and anomaly detection on core logs and metrics"
+requires-python = ">=3.11"
+
+[tool.setuptools]
+packages = ["testbed5g"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q -m 'not docker'"
+markers = [
+    "docker: needs Docker and the running lab (run by hand, never in CI)",
+]

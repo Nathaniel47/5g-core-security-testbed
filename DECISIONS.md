@@ -11,6 +11,24 @@ A log of choices made without asking, newest first. Each entry: **Decision**, **
 - **How to reverse:**
 -->
 
+## 2026-12-03: Step 2 spike result and the lab fixes it needed
+- **Decision:** The spike passed: the core, gNB and one synthetic UE run on Docker Desktop (WSL2 kernel 6.6.87), SCTP works, the UE registers, gets a PDU session and pings through the tunnel; the lab network is `internal` and the UE cannot reach 8.8.8.8 or 1.1.1.1. Open5GS exposes Prometheus metrics on port 9090 of every NF (AMF has registration, auth request/fail and reject counters). Fixes kept in `lab/docker-compose.yml`: MongoDB **5.0** (Open5GS's `DB_URI` environment variable overrides the YAML, so it is set there); the UPF runs as root with its own `lab/scripts/start-upf.sh` (the image's entrypoint calls `sysctl -w`, which is read-only in a container; the sysctls are set in compose); the SMF gets an `extra_hosts` entry for `pcrf` so its freeDiameter config parses.
+- **Options:** 1) Per-NF containers with the Gradiant images (chosen). 2) One container running every NF on loopback. 3) Build our own images from source.
+- **Reasoning:** Per-NF containers give separate logs, IPs and metrics endpoints per function, which the features need. The Gradiant 2.7.7 image already uses PLMN 999/70 and metrics on 9090. Building from source costs time and RAM for no gain. MongoDB 6.0 was tried first and never confirmed as the problem (the real cause was the DB_URI variable); 5.0 is kept because it is known to work.
+- **How to reverse:** Change image digests in the compose file; re-run `lab/spike.ps1`.
+
+## 2026-12-03: Images pinned by digest
+- **Decision:** `gradiant/open5gs` 2.7.7 and `gradiant/ueransim` 3.2.7 are pinned by digest in the compose file. Open5GS 2.8.0 and UERANSIM 3.3.0 exist but 2.7.7/3.2.7 are the versions the Gradiant docs describe and the ones I tested.
+- **Options:** 1) Newest tags. 2) Tested tags by digest.
+- **Reasoning:** Reproducibility over novelty.
+- **How to reverse:** Update the digests and re-run the spike.
+
+## 2026-12-03: Ruff, pytest and CI copied from CodeTrust, minus Docker and Node jobs
+- **Decision:** Same ruff rules (line length 100), pre-commit (gitleaks, ruff, whitespace) and a single CI job running ruff and pytest. The `docker` pytest marker is excluded by default and never runs in CI.
+- **Options:** 1) Run the lab in CI. 2) Unit tests only in CI.
+- **Reasoning:** The lab needs SCTP, tun and several GB; CI runners are not the place for it. Parsers and models are tested on recorded samples.
+- **How to reverse:** Add a CI job that calls `lab/spike.ps1` equivalent on a Linux runner.
+
 ## 2026-12-03: Public demo is Streamlit on saved results; Grafana stays local
 - **Decision:** The live lab and Grafana run only on the user's machine. The public demo is a Streamlit app over precomputed result files, with the demo video showing the live lab.
 - **Options:** 1) Host Grafana plus the lab (not possible on a free tier). 2) Static Grafana snapshots. 3) Streamlit over saved results, as CodeTrust did.
