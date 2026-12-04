@@ -99,6 +99,7 @@ services:
     sysctls: {net.ipv4.ip_forward: 1, net.ipv6.conf.all.disable_ipv6: 0}
   gnb:
     <<: *ran
+    restart: on-failure:3  # UERANSIM's gNB can segfault under load; Step 4 adds a health check
     command: ["gnb"]
     networks: {lab: {ipv4_address: 172.30.0.30}}
     depends_on: [amf]

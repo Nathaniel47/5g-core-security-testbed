@@ -11,6 +11,12 @@ A log of choices made without asking, newest first. Each entry: **Decision**, **
 - **How to reverse:**
 -->
 
+## 2026-12-04: gNB crash while priming; prime in small batches, restart on failure
+- **Decision:** UERANSIM's gNB segfaulted (exit 139) while 100 phones registered at once during priming, so a storm capture recorded a dead lab. Priming now registers 25 phones per batch at 150 ms spacing and stops with an error if the gNB crashed. The gNB service gets `restart: on-failure:3`. A crash like this probably also ended `benign_01` early, not only the Docker hang.
+- **Options:** 1) Ignore it. 2) Smaller batches plus restart policy (chosen). 3) Replace UERANSIM's gNB with another RAN simulator.
+- **Reasoning:** The crash is a known weakness of the simulator under bursts, and the attack scenarios in Step 5 will also push it. Replacing it is out of proportion. Step 4 adds a health check so captures refuse to start (and abort) when the gNB is down.
+- **How to reverse:** Change `PRIME_BATCH` in `lab.py`; set `restart: "no"` for gnb.
+
 ## 2026-12-04: Drop lab-down windows from the dataset
 - **Decision:** `dataset.drop_lab_down` removes windows where no gNB is attached (`gnb_count` = 0). In `benign_01`, Docker Desktop stopped after about 116 minutes (the host likely slept or Docker crashed): 245 of 946 windows were an empty, dead lab, and 701 remain.
 - **Options:** 1) Keep them as "quiet" benign windows. 2) Drop them (chosen). 3) Re-run the whole capture.

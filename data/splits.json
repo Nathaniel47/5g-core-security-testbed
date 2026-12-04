@@ -25,6 +25,48 @@
    "split": "val",
    "label": "benign",
    "n": 134
+  },
+  {
+   "run_id": "storm_01",
+   "split": "embargo",
+   "label": "A1_registration_storm",
+   "n": 3
+  },
+  {
+   "run_id": "storm_01",
+   "split": "embargo",
+   "label": "benign",
+   "n": 6
+  },
+  {
+   "run_id": "storm_01",
+   "split": "embargo",
+   "label": "boundary",
+   "n": 3
+  },
+  {
+   "run_id": "storm_01",
+   "split": "test",
+   "label": "benign",
+   "n": 12
+  },
+  {
+   "run_id": "storm_01",
+   "split": "train",
+   "label": "benign",
+   "n": 28
+  },
+  {
+   "run_id": "storm_01",
+   "split": "train",
+   "label": "boundary",
+   "n": 1
+  },
+  {
+   "run_id": "storm_01",
+   "split": "val",
+   "label": "benign",
+   "n": 6
   }
  ]
 }
