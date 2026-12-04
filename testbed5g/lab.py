@@ -5,7 +5,7 @@ import sys
 import time
 from pathlib import Path
 
-from testbed5g import config
+from testbed5g import config, health
 from testbed5g.guard import assert_lab_network_internal
 from testbed5g.subscribers import write_seed_files
 
@@ -60,6 +60,7 @@ def up() -> None:
     assert_lab_network_internal()
     _wait_for(lambda: "NG Setup procedure is successful" in logs("gnb"), "the gNB to attach")
     prime()
+    health.assert_healthy()
     print("lab is up; Prometheus on", config.PROMETHEUS_URL)
 
 

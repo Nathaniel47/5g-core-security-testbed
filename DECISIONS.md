@@ -11,6 +11,12 @@ A log of choices made without asking, newest first. Each entry: **Decision**, **
 - **How to reverse:**
 -->
 
+## 2026-12-04: Health check, restart policy and limits (Step 4)
+- **Decision:** `testbed5g/health.py` checks every container (state, exit code, OOM, restart count), whether the gNB is attached (`sum(gnb)` in Prometheus) and whether Prometheus scrapes amf, smf, upf and pcf. `lab up` and every capture refuse to proceed unless healthy, and captures record health at the end in `meta.json`. Core functions, MongoDB, Prometheus and the gNB restart `on-failure:3`; the traffic container does not. Every container has `mem_limit` and `cpus`; core and RAN containers also have `pids_limit`; the traffic container runs with `init: true`. UE control is `testbed5g/ues.py` (phones 1..200, at most 100 at a time, spacing of at least 20 ms).
+- **Options:** 1) Docker `healthcheck:` entries per container. 2) One Python check from outside (chosen). 3) No automatic restart so every crash is loud.
+- **Reasoning:** The images have no curl and the useful signals (gNB attached, scrape targets up) are not visible to a per-container check. Restarts are bounded and their count is reported, so a crash is visible without ending a 2-hour capture; the earlier crash of the gNB showed that "no restart" cost a whole run. A 20 ms spacing floor follows the gNB crash seen at 12 ms.
+- **How to reverse:** Set `restart: "no"` in the compose anchors; remove the `health.assert_healthy()` calls in `lab.up` and `capture`.
+
 ## 2026-12-04: gNB crash while priming; prime in small batches, restart on failure
 - **Decision:** UERANSIM's gNB segfaulted (exit 139) while 100 phones registered at once during priming, so a storm capture recorded a dead lab. Priming now registers 25 phones per batch at 150 ms spacing and stops with an error if the gNB crashed. The gNB service gets `restart: on-failure:3`. A crash like this probably also ended `benign_01` early, not only the Docker hang.
 - **Options:** 1) Ignore it. 2) Smaller batches plus restart policy (chosen). 3) Replace UERANSIM's gNB with another RAN simulator.

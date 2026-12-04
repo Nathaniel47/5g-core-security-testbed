@@ -15,6 +15,8 @@ python -m pip install -r requirements-dev.txt
 powershell -File lab/up.ps1       # seeds 200 synthetic subscribers, starts the core, gNB and Prometheus
 powershell -File lab/down.ps1     # stop
 powershell -File lab/reset.ps1    # remove everything and start fresh
+powershell -File lab/health.ps1   # each container, gNB attachment, Prometheus scraping (exit 1 if not healthy)
+powershell -File lab/ues.ps1 start 1 10   # start phones 1..10 (also: list, stop)
 ```
 
 macOS / Linux: run `python -m testbed5g.lab up|down|reset`; the host kernel needs SCTP and `/dev/net/tun`.

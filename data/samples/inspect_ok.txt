@@ -1,0 +1,14 @@
+fivegtb-traffic-1|running|0|false|0
+fivegtb-gnb-1|running|0|false|0
+fivegtb-nssf-1|running|0|false|0
+fivegtb-amf-1|running|0|false|0
+fivegtb-ausf-1|running|0|false|0
+fivegtb-pcf-1|running|0|false|0
+fivegtb-udm-1|running|0|false|0
+fivegtb-smf-1|running|0|false|0
+fivegtb-udr-1|running|0|false|0
+fivegtb-scp-1|running|0|false|0
+fivegtb-prometheus-1|running|0|false|0
+fivegtb-upf-1|running|0|false|0
+fivegtb-nrf-1|running|0|false|0
+fivegtb-mongodb-1|running|0|false|0

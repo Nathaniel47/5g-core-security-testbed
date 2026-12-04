@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from testbed5g import config
+from testbed5g import config, health
 from testbed5g.attacks.storm import registration_storm
 from testbed5g.collect.logs import events_frame, parse_log
 from testbed5g.collect.prom import fetch_metrics
@@ -36,6 +36,7 @@ def _image_digests() -> dict:
 
 def capture(run_id: str, minutes: float, seed: int, storms: list[float]) -> Path:
     assert_lab_network_internal()
+    health.assert_healthy()
     out = ROOT / "data" / "runs" / run_id
     raw = ROOT / "data" / "raw" / run_id
     out.mkdir(parents=True, exist_ok=True)
@@ -65,6 +66,7 @@ def capture(run_id: str, minutes: float, seed: int, storms: list[float]) -> Path
         done.wait(timeout=config.MAX_ATTACK_SECONDS + 120)
     time.sleep(20)  # let the last switch-offs finish and logs flush
     t1 = time.time()
+    end_healthy, end_report = health.check()
 
     metrics = fetch_metrics(t0 - 30, t1)
     events = []
@@ -95,6 +97,8 @@ def capture(run_id: str, minutes: float, seed: int, storms: list[float]) -> Path
                 "window_seconds": config.WINDOW_SECONDS, "n_windows": len(windows),
                 "n_arrivals": len(schedule), "attacks": len(attacks),
                 "containers": _image_digests(),
+                "healthy_at_end": end_healthy,
+                "health_at_end": [x for x in end_report if x[:2] != "ok"],
             },
             indent=1,
         ),

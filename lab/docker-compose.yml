@@ -3,15 +3,21 @@ name: fivegtb
 
 x-core: &core
   image: gradiant/open5gs@sha256:d40e37c2f7d74eebf7f124031c47fe9163e82a829fba75126942cd184b118e4d  # 2.7.7
-  restart: "no"
+  # A crashed core function restarts up to 3 times; the health check shows the restart count so a
+  # crash during an attack is visible, not hidden.
+  restart: on-failure:3
   networks: [lab]
   mem_limit: 128m
+  cpus: 0.5
+  pids_limit: 256
 
 x-ran: &ran
   image: gradiant/ueransim@sha256:39987893b01f13094b44ce71b22ac86bc92a830d652c1b69d9844252d1a2f712  # 3.2.7
   restart: "no"
   networks: [lab]
   mem_limit: 256m
+  cpus: 1.0
+  pids_limit: 512
 
 networks:
   lab:
@@ -33,6 +39,8 @@ services:
     image: mongo@sha256:41108d183e972dcbf98d09ed83f6cfc89a471a3f15d06f9d64a95e45d9db8dd2
     networks: {lab: {ipv4_address: 172.30.0.10}}
     mem_limit: 384m
+    cpus: 1.0
+    restart: on-failure:3
     command: ["--bind_ip_all", "--wiredTigerCacheSizeGB", "0.25"]
   nrf:
     <<: *core
@@ -118,6 +126,7 @@ services:
     <<: *ran
     # Idle container; the benign-traffic scheduler starts simulated phones in it with `docker exec`.
     entrypoint: ["sleep", "infinity"]
+    init: true  # reaps finished phone processes instead of leaving zombies
     user: root
     networks: {lab: {ipv4_address: 172.30.0.40}}
     depends_on: [gnb]
@@ -126,8 +135,11 @@ services:
     volumes:
       - ./scripts/benign-ue.sh:/benign-ue.sh:ro
       - ./scripts/storm-ue.sh:/storm-ue.sh:ro
+      - ./scripts/ues.sh:/ues.sh:ro
       - ./state/ue.yaml:/state/ue.yaml:ro
     mem_limit: 768m
+    cpus: 1.5
+    pids_limit: 1024  # caps runaway phone processes
   prometheus:
     image: prom/prometheus@sha256:2659f4c2ebb718e7695cb9b25ffa7d6be64db013daba13e05c875451cf51b0d3  # v2.55.1
     networks:
@@ -139,3 +151,5 @@ services:
     command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.path=/prometheus", "--storage.tsdb.retention.time=2d",
               "--web.enable-lifecycle"]
     mem_limit: 384m
+    cpus: 0.5
+    restart: on-failure:3
