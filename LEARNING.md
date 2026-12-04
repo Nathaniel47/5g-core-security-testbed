@@ -101,3 +101,10 @@ How to run and check: `python -m testbed5g.attacks.scenarios A2_bad_credential_f
   - A plain threshold on registration requests is as good as the learned models for bad credentials and unknown subscribers, and useless for the PDU-session flood. Learning only pays off when no single counter gives the attack away.
   - Alarms come within 0 to 10 s for most found attacks (one or two windows).
 - **Honesty.** `results/limitations.md` lists where this is weak: a small test set, subtle attacks missed, high absolute false-alarm rates and a synthetic network.
+
+## Step 7: Demo and deploy
+- **What it is.** A small web page (Streamlit) that replays saved captures from the held-out test runs. You click one of six examples (normal traffic or one of the five attacks), see each detector's score against its alert level next to the request counters, drag a slider to replay it window by window, and read the honest results table, charts and limitations in a second tab. It cannot attack anything: it only reads saved files.
+- **Why not host the lab.** The lab needs Docker, SCTP and a tun device, and free hosts do not give that. Replaying saved results shows the same thing safely and loads in about 2 seconds.
+- **Why Streamlit Community Cloud.** Free, deploys straight from a GitHub repo, no sign-up for visitors, no Docker needed. Hugging Face Spaces is the fallback (a Dockerfile is included). Render and Vercel suit web servers and static sites, not a Python data app. A lean `dashboard/requirements.txt` keeps the install small.
+- **Secrets.** None. The only secret in the project (the Grafana admin password) is read from an environment variable and is not part of the demo.
+- **One thing to know when demoing.** Each example is one capture, so a detector can miss it even though it does well on average (for example the plain threshold misses the PDU-session flood). That is intended: the Results tab has the honest averages.

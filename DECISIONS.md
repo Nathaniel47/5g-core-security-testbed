@@ -154,3 +154,9 @@ A log of choices made without asking, newest first. Each entry: **Decision**, **
 - **Options:** 1) Bootstrap over windows (understates uncertainty because neighbouring windows are correlated). 2) Bootstrap over 5 test runs (too few). 3) State the limit.
 - **Reasoning:** Any interval from this little data would look more precise than it is.
 - **How to reverse:** Add run-level resampling when more runs exist.
+
+## 2026-12-04: Demo host and design
+- **Decision:** Streamlit app in `dashboard/`, deployed to Streamlit Community Cloud (fallback: Hugging Face Spaces with the included Dockerfile). It reads only the saved dataset, scores and results files. Alert levels are the benign-only 1% validation points from `results/models/thresholds.json`.
+- **Options:** 1) Streamlit Community Cloud. 2) Hugging Face Spaces (Docker). 3) Render or Vercel (suited to web servers and static sites). 4) Host the lab (impossible on free tiers).
+- **Reasoning:** Fewest steps from a GitHub repo, no secrets, no sign-up for visitors. Using the simple 1% alert level in the demo avoids pretending the per-attack thresholds from the evaluation are available live.
+- **How to reverse:** Deploy the Dockerfile elsewhere; change `BENIGN_RUN`/`CONTEXT` in `dashboard/replay.py` to change examples.

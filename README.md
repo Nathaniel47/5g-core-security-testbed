@@ -2,7 +2,7 @@
 
 A software 5G network in Docker (Open5GS core + UERANSIM simulated radio) with scripted attacks that only ever hit the lab, and anomaly detection on the core network's logs and metrics.
 
-Status: Step 2 (repo setup and feasibility spike) done. See [PLAN.md](PLAN.md) and [BUILD_STEPS.md](BUILD_STEPS.md).
+Status: Steps 1-7 done (lab, attacks, dataset, detectors, evaluation, Streamlit demo). See [PLAN.md](PLAN.md), [BUILD_STEPS.md](BUILD_STEPS.md), [DEPLOY.md](DEPLOY.md).
 
 ## Run the lab
 
@@ -51,3 +51,12 @@ The lab pulls these images at run time and does not copy or modify their code in
 | Grafana OSS 11.3.1 | AGPL-3.0 (grafana.com/licensing), used unmodified as a pulled image, local view only | pinned by digest in the compose file |
 
 All subscriber data is synthetic (test PLMN 999/70, fake IMSIs, seeded random keys).
+
+## Demo (saved results, no lab needed)
+
+```powershell
+python -m pip install -r dashboard/requirements.txt
+python -m streamlit run dashboard/app.py
+```
+
+Deployment steps are in [DEPLOY.md](DEPLOY.md); the demo-video script is in `docs/demo_video_script.md`.
