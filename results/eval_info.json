@@ -1,0 +1,11 @@
+{
+ "far_operating_point": 0.01,
+ "window_s": 10,
+ "attacks": [
+  "A1_registration_storm",
+  "A2_bad_credential_flood",
+  "A3_unknown_subscriber_flood",
+  "A4_register_churn",
+  "A5_pdu_session_flood"
+ ]
+}

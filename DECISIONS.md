@@ -142,3 +142,15 @@ A log of choices made without asking, newest first. Each entry: **Decision**, **
 - **Options:** 1) Required variable in compose (broke every other `docker compose` command). 2) Hard-coded password. 3) Opt-in script with a check.
 - **Reasoning:** No secret is ever stored in the repo, and the lab does not depend on Grafana.
 - **How to reverse:** Remove the profile and script.
+
+## 2026-12-04: Leave-one-attack-out threshold with a false-alarm budget
+- **Decision:** For each tested attack, the threshold maximises F1 on validation data (benign + all other attacks) subject to at most 1% of validation benign windows alarming. A benign-only 1% point is reported next to it.
+- **Options:** 1) Plain best-F1 (tried first: One-Class SVM and IsolationForest flagged over half of all windows, about 200 alarms/hour, because alarming on everything has decent F1 for a rare attack). 2) Benign-only FAR threshold (ignores attacks entirely). 3) F1 under a false-alarm budget.
+- **Reasoning:** Keeps the leave-one-attack-out idea from PLAN.md while matching how an operator limits alarms.
+- **How to reverse:** Change `FAR` or `best_f1_threshold` in `eval/evaluate.py`.
+
+## 2026-12-04: Evaluation reports seed spread only, plus limitations
+- **Decision:** ± is the standard deviation over 3 training seeds. Sampling uncertainty from the small number of attack windows is stated in `results/limitations.md`, not estimated.
+- **Options:** 1) Bootstrap over windows (understates uncertainty because neighbouring windows are correlated). 2) Bootstrap over 5 test runs (too few). 3) State the limit.
+- **Reasoning:** Any interval from this little data would look more precise than it is.
+- **How to reverse:** Add run-level resampling when more runs exist.
