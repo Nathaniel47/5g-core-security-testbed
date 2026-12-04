@@ -48,6 +48,6 @@ The lab pulls these images at run time and does not copy or modify their code in
 | UERANSIM | 3.2.7, image `gradiant/ueransim` | AGPL-3.0 as reported by GitHub for the repository on 2026-12-03; re-check before any redistribution |
 | MongoDB | 5.0 (official image) | SSPL; used unmodified as a local container only |
 | Prometheus | v2.55.1 | Apache-2.0 (upstream project; confirm before redistributing) |
-| Grafana | added in Step 5 | to be recorded then |
+| Grafana OSS 11.3.1 | AGPL-3.0 (grafana.com/licensing), used unmodified as a pulled image, local view only | pinned by digest in the compose file |
 
 All subscriber data is synthetic (test PLMN 999/70, fake IMSIs, seeded random keys).

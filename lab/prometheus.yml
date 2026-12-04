@@ -10,3 +10,7 @@ scrape_configs:
     static_configs: [{targets: ["172.30.0.22:9090"], labels: {nf: upf}}]
   - job_name: pcf
     static_configs: [{targets: ["172.30.0.16:9090"], labels: {nf: pcf}}]
+  # Anomaly scores from the host-side exporter (python -m testbed5g.export.exporter).
+  - job_name: scores
+    scrape_interval: 10s
+    static_configs: [{targets: ["host.docker.internal:9100"], labels: {nf: scores}}]

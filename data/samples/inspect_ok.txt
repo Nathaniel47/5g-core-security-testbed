@@ -12,3 +12,4 @@ fivegtb-prometheus-1|running|0|false|0
 fivegtb-upf-1|running|0|false|0
 fivegtb-nrf-1|running|0|false|0
 fivegtb-mongodb-1|running|0|false|0
+fivegtb-attacker-1|running|0|false|0

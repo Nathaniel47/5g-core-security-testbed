@@ -22,3 +22,4 @@ data/raw/
 .idea/
 .DS_Store
 Thumbs.db
+campaign.log

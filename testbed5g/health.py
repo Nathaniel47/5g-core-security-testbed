@@ -15,7 +15,7 @@ from testbed5g import config
 
 # Every container the lab starts, by compose service name.
 EXPECTED = ["mongodb", "nrf", "scp", "udr", "udm", "ausf", "pcf", "nssf", "amf", "smf", "upf",
-            "gnb", "traffic", "prometheus"]  # fmt: skip
+            "gnb", "traffic", "attacker", "prometheus"]  # fmt: skip
 SCRAPED = ["amf", "smf", "upf", "pcf"]  # jobs in lab/prometheus.yml
 INSPECT_FORMAT = (
     "{{.Name}}|{{.State.Status}}|{{.RestartCount}}|{{.State.OOMKilled}}|{{.State.ExitCode}}"
