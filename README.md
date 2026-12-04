@@ -4,19 +4,29 @@ A software 5G network in Docker (Open5GS core + UERANSIM simulated radio) with s
 
 Status: Step 2 (repo setup and feasibility spike) done. See [PLAN.md](PLAN.md) and [BUILD_STEPS.md](BUILD_STEPS.md).
 
-## Run the feasibility spike
+## Run the lab
 
-Needs Docker Desktop (WSL2) with about 8 GB for Docker. Everything stays on an internal Docker network (172.30.0.0/24, no internet).
+Needs Docker Desktop (WSL2) with about 8 GB for Docker. Everything stays on an internal Docker network (172.30.0.0/24, no internet); only Prometheus is published, on `127.0.0.1:9091`.
 
 Windows (PowerShell):
 
 ```powershell
 python -m pip install -r requirements-dev.txt
-powershell -File lab/spike.ps1          # core + gNB + one synthetic UE, then a ping through the 5G tunnel
-powershell -File lab/spike.ps1 -Down    # remove everything
+powershell -File lab/up.ps1       # seeds 200 synthetic subscribers, starts the core, gNB and Prometheus
+powershell -File lab/down.ps1     # stop
+powershell -File lab/reset.ps1    # remove everything and start fresh
 ```
 
-macOS / Linux: the compose file is portable (`lab/docker-compose.yml`); run the steps in `lab/spike.ps1` by hand (seed with `python -m testbed5g.subscribers`, import `lab/state/subscribers.jsonl` into the `mongodb` container, then `docker compose --profile spike up -d`). The host kernel needs SCTP and `/dev/net/tun`.
+macOS / Linux: run `python -m testbed5g.lab up|down|reset`; the host kernel needs SCTP and `/dev/net/tun`.
+
+Capture a labelled run (wait about 2 minutes after `up` so start-up chatter has passed):
+
+```powershell
+python -m testbed5g.collect.capture benign_01 120 --seed 1                  # 120 minutes of benign traffic
+python -m testbed5g.collect.capture storm_01 10 --seed 2 --storm-at 300     # plus one registration storm
+python -m testbed5g.collect.dataset                                         # join runs, time-blocked splits
+python -m testbed5g.collect.report                                          # results/data_report.md
+```
 
 ## Develop
 
@@ -35,6 +45,7 @@ The lab pulls these images at run time and does not copy or modify their code in
 | Open5GS | 2.7.7, image `gradiant/open5gs` | AGPL-3.0 (GitHub repository licence); image packaging labelled Apache-2.0 |
 | UERANSIM | 3.2.7, image `gradiant/ueransim` | AGPL-3.0 as reported by GitHub for the repository on 2026-12-03; re-check before any redistribution |
 | MongoDB | 5.0 (official image) | SSPL; used unmodified as a local container only |
-| Prometheus, Grafana | added in Step 3 | to be recorded then |
+| Prometheus | v2.55.1 | Apache-2.0 (upstream project; confirm before redistributing) |
+| Grafana | added in Step 5 | to be recorded then |
 
 All subscriber data is synthetic (test PLMN 999/70, fake IMSIs, seeded random keys).

@@ -23,6 +23,11 @@ networks:
         - subnet: 172.30.0.0/24
           gateway: 172.30.0.1
 
+  # Needed only so Docker can publish Prometheus's port to 127.0.0.1; nothing else joins it.
+  view:
+    name: fivegtb_view
+    driver: bridge
+
 services:
   mongodb:
     image: mongo@sha256:41108d183e972dcbf98d09ed83f6cfc89a471a3f15d06f9d64a95e45d9db8dd2
@@ -108,19 +113,28 @@ services:
       RADIO_IFACE: eth0
       AMF_HOSTNAME: amf
       GNB_HOSTNAME: gnb
-  ue-spike:
+  traffic:
     <<: *ran
-    profiles: [spike]
-    command: ["ue"]
+    # Idle container; the benign-traffic scheduler starts simulated phones in it with `docker exec`.
+    entrypoint: ["sleep", "infinity"]
+    user: root
     networks: {lab: {ipv4_address: 172.30.0.40}}
     depends_on: [gnb]
-    user: root
     cap_add: [NET_ADMIN]
     devices: ["/dev/net/tun:/dev/net/tun"]
-    environment:
-      <<: *ranenv
-      MSISDN: "0000000001"
-      KEY: ${SPIKE_UE_KEY:-}
-      OP: ${SPIKE_UE_OPC:-}
-      OP_TYPE: OPC
-      APN: internet
+    volumes:
+      - ./scripts/benign-ue.sh:/benign-ue.sh:ro
+      - ./scripts/storm-ue.sh:/storm-ue.sh:ro
+      - ./state/ue.yaml:/state/ue.yaml:ro
+    mem_limit: 768m
+  prometheus:
+    image: prom/prometheus@sha256:2659f4c2ebb718e7695cb9b25ffa7d6be64db013daba13e05c875451cf51b0d3  # v2.55.1
+    networks:
+      lab: {ipv4_address: 172.30.0.50}
+      view: {}
+    # Published on the loopback of this PC only. The `view` network exists just for this port.
+    ports: ["127.0.0.1:9091:9090"]
+    volumes: ["./prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.path=/prometheus", "--storage.tsdb.retention.time=2d",
+              "--web.enable-lifecycle"]
+    mem_limit: 384m

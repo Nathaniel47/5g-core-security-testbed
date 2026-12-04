@@ -11,6 +11,54 @@ A log of choices made without asking, newest first. Each entry: **Decision**, **
 - **How to reverse:**
 -->
 
+## 2026-12-04: Drop lab-down windows from the dataset
+- **Decision:** `dataset.drop_lab_down` removes windows where no gNB is attached (`gnb_count` = 0). In `benign_01`, Docker Desktop stopped after about 116 minutes (the host likely slept or Docker crashed): 245 of 946 windows were an empty, dead lab, and 701 remain.
+- **Options:** 1) Keep them as "quiet" benign windows. 2) Drop them (chosen). 3) Re-run the whole capture.
+- **Reasoning:** A dead lab is not normal traffic; keeping it would teach a detector that "all zeros" is normal and distort the split. Re-running costs two more hours for 4 extra minutes of data.
+- **How to reverse:** Remove the `drop_lab_down` call in `build_dataset`.
+
+## 2026-12-04: All 200 subscribers share one seeded key pair
+- **Decision:** One random K and OPc (from the fixed seed) for every synthetic subscriber; IMSIs differ. PLAN.md said "random keys" per subscriber; this refines it.
+- **Options:** 1) A key pair per subscriber and one config file per phone. 2) One shared pair so `nr-ue -n N` can start N phones from one config. 3) Shared pair for benign traffic and per-phone keys for attacks only.
+- **Reasoning:** Option 1 means hundreds of processes and config files for a storm, which a laptop handles badly. Keys are synthetic and protect nothing, and detection works on signalling counts, not key diversity. A bad-credential attack just uses a flipped key (`ue_bad_key.yaml`).
+- **How to reverse:** Generate per-subscriber keys in `make_subscribers` and write one config per phone.
+
+## 2026-12-04: Prometheus is dual-homed; Grafana will be too
+- **Decision:** Prometheus joins the internal lab network (172.30.0.50) and a separate `fivegtb_view` bridge solely so Docker can publish port 9091 on 127.0.0.1. No other container joins `view`.
+- **Options:** 1) Publish no port and query Prometheus with `docker exec`. 2) Dual-home Prometheus (chosen). 3) Run the collector inside the lab network.
+- **Reasoning:** Docker will not publish ports of containers that sit only on an internal network. Prometheus only scrapes and has no reason to initiate connections outward; attack code never runs there and the guard still checks the lab network. Option 1 is clumsy; option 3 adds a container for no gain.
+- **How to reverse:** Remove `view` and the `ports` entry; change `collect/prom.py` to use `docker exec`.
+
+## 2026-12-04: Traffic container also hosts the minimal storm for now
+- **Decision:** The Step 3 sanity storm (A1) runs in the `traffic` container through `lab/scripts/storm-ue.sh`. Step 5 adds a separate `attacker` container (172.30.0.41 is already reserved in config) and moves attacks there.
+- **Options:** 1) Build the attacker container now. 2) Reuse the traffic container for one storm. 
+- **Reasoning:** Step 3 only needs one attack to prove the pipeline can see something; the full attack set and its isolation belong to Step 5.
+- **How to reverse:** n/a, it is replaced in Step 5.
+
+## 2026-12-04: Benign phones are 1-100, attack phones 101-200
+- **Decision:** The benign scheduler only uses IMSIs 1 to 100; 101 to 200 are reserved for attacks, so attack traffic never collides with a benign phone's state.
+- **Options:** 1) One shared pool. 2) Split pools (chosen).
+- **Reasoning:** A shared pool would make a benign phone's registration fail while an attack holds its identity, mixing labels.
+- **How to reverse:** Change `BENIGN_POOL` in `traffic/benign.py`.
+
+## 2026-12-04: Prime every phone once before any capture
+- **Decision:** `lab up` registers all 200 phones once (`lab.prime()`) so the database's sequence numbers are in sync. Captures start after that.
+- **Options:** 1) Ignore it. 2) Reset the database before every capture. 3) Prime after start (chosen).
+- **Reasoning:** The first registration of each phone logs an authentication failure with cause 21 (a resync) and later ones do not. A first smoke run showed 70% of registrations with a resync, the next 0%. Without priming, benign data would depend on how many phones had been used before, and a detector would learn that, not security.
+- **How to reverse:** Remove the `prime()` call in `lab.up()`; then reset the lab before each capture.
+
+## 2026-12-04: First benign capture is 120 minutes, seed 1
+- **Decision:** `benign_01`: 120 minutes of seeded benign traffic (quiet/normal/busy phases) for the first dataset; more runs come in Step 5.
+- **Options:** 1) 60 minutes. 2) 120 minutes. 3) Overnight 8 hours.
+- **Reasoning:** 120 minutes gives 720 windows, enough for a first data report and sanity check without tying up the laptop; Step 5 adds separate runs, which matter more than one very long run (separate runs are what the evaluation splits on).
+- **How to reverse:** Run another capture with a different length and seed.
+
+## 2026-12-04: Window labelling and split rules
+- **Decision:** 10 s windows aligned to multiples of 10 s. A window is "attack" only if wholly inside an attack interval; windows within 10 s of either edge are "boundary" and unscored. Splits are time-blocked per run (60/20/20) with 6 windows embargoed at each block edge.
+- **Options:** 1) Label by any overlap. 2) Label by majority overlap. 3) Wholly inside plus boundary exclusion (chosen).
+- **Reasoning:** Overlap labels create partly-attack windows that make recall and detection delay unreadable; the embargo stops neighbouring windows leaking across the split.
+- **How to reverse:** Change `BOUNDARY_SECONDS` in config and `EMBARGO_WINDOWS` in `collect/dataset.py`.
+
 ## 2026-12-03: Step 2 spike result and the lab fixes it needed
 - **Decision:** The spike passed: the core, gNB and one synthetic UE run on Docker Desktop (WSL2 kernel 6.6.87), SCTP works, the UE registers, gets a PDU session and pings through the tunnel; the lab network is `internal` and the UE cannot reach 8.8.8.8 or 1.1.1.1. Open5GS exposes Prometheus metrics on port 9090 of every NF (AMF has registration, auth request/fail and reject counters). Fixes kept in `lab/docker-compose.yml`: MongoDB **5.0** (Open5GS's `DB_URI` environment variable overrides the YAML, so it is set there); the UPF runs as root with its own `lab/scripts/start-upf.sh` (the image's entrypoint calls `sysctl -w`, which is read-only in a container; the sysctls are set in compose); the SMF gets an `extra_hosts` entry for `pcrf` so its freeDiameter config parses.
 - **Options:** 1) Per-NF containers with the Gradiant images (chosen). 2) One container running every NF on loopback. 3) Build our own images from source.

@@ -1,0 +1,30 @@
+{
+ "seed": 20261203,
+ "rule": "per run, time-ordered: first 60% train, next 20% val, rest test; 6 windows embargoed before each block edge",
+ "counts": [
+  {
+   "run_id": "benign_01",
+   "split": "embargo",
+   "label": "benign",
+   "n": 12
+  },
+  {
+   "run_id": "benign_01",
+   "split": "test",
+   "label": "benign",
+   "n": 141
+  },
+  {
+   "run_id": "benign_01",
+   "split": "train",
+   "label": "benign",
+   "n": 414
+  },
+  {
+   "run_id": "benign_01",
+   "split": "val",
+   "label": "benign",
+   "n": 134
+  }
+ ]
+}
