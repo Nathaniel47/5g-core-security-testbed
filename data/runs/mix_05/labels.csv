@@ -1,0 +1,3 @@
+start,end,scenario,intensity,count,tempo_ms,ps_per_ue
+2026-12-04 18:15:36.093169928+00:00,2026-12-04 18:16:26.644449234+00:00,A1_registration_storm,high,60,20,0
+2026-12-04 18:20:56.056220770+00:00,2026-12-04 18:21:58.628562689+00:00,A2_bad_credential_flood,high,40,50,0

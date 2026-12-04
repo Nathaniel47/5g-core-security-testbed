@@ -1,6 +1,6 @@
 {
  "seed": 20261203,
- "rule": "per run, time-ordered: first 60% train, next 20% val, rest test; 6 windows embargoed before each block edge",
+ "rule": "runs without attacks, time-ordered: first 60% train, next 20% val, rest test, 6 windows embargoed before each block edge; mixed runs (mix_*) go whole into val or test, as listed in collect/campaign.py",
  "counts": [
   {
    "run_id": "benign_01",
@@ -27,46 +27,268 @@
    "n": 134
   },
   {
-   "run_id": "storm_01",
+   "run_id": "benign_02",
    "split": "embargo",
-   "label": "A1_registration_storm",
-   "n": 3
-  },
-  {
-   "run_id": "storm_01",
-   "split": "embargo",
-   "label": "benign",
-   "n": 6
-  },
-  {
-   "run_id": "storm_01",
-   "split": "embargo",
-   "label": "boundary",
-   "n": 3
-  },
-  {
-   "run_id": "storm_01",
-   "split": "test",
    "label": "benign",
    "n": 12
   },
   {
-   "run_id": "storm_01",
+   "run_id": "benign_02",
+   "split": "test",
+   "label": "benign",
+   "n": 73
+  },
+  {
+   "run_id": "benign_02",
    "split": "train",
    "label": "benign",
-   "n": 28
+   "n": 210
   },
   {
-   "run_id": "storm_01",
-   "split": "train",
-   "label": "boundary",
-   "n": 1
-  },
-  {
-   "run_id": "storm_01",
+   "run_id": "benign_02",
    "split": "val",
    "label": "benign",
+   "n": 66
+  },
+  {
+   "run_id": "mix_01",
+   "split": "val",
+   "label": "A1_registration_storm",
+   "n": 5
+  },
+  {
+   "run_id": "mix_01",
+   "split": "val",
+   "label": "A2_bad_credential_flood",
+   "n": 8
+  },
+  {
+   "run_id": "mix_01",
+   "split": "val",
+   "label": "benign",
+   "n": 69
+  },
+  {
+   "run_id": "mix_01",
+   "split": "val",
+   "label": "boundary",
+   "n": 8
+  },
+  {
+   "run_id": "mix_02",
+   "split": "val",
+   "label": "A3_unknown_subscriber_flood",
+   "n": 5
+  },
+  {
+   "run_id": "mix_02",
+   "split": "val",
+   "label": "A5_pdu_session_flood",
+   "n": 5
+  },
+  {
+   "run_id": "mix_02",
+   "split": "val",
+   "label": "benign",
+   "n": 70
+  },
+  {
+   "run_id": "mix_02",
+   "split": "val",
+   "label": "boundary",
+   "n": 8
+  },
+  {
+   "run_id": "mix_03",
+   "split": "val",
+   "label": "A3_unknown_subscriber_flood",
+   "n": 8
+  },
+  {
+   "run_id": "mix_03",
+   "split": "val",
+   "label": "A4_register_churn",
+   "n": 5
+  },
+  {
+   "run_id": "mix_03",
+   "split": "val",
+   "label": "benign",
+   "n": 70
+  },
+  {
+   "run_id": "mix_03",
+   "split": "val",
+   "label": "boundary",
+   "n": 8
+  },
+  {
+   "run_id": "mix_04",
+   "split": "val",
+   "label": "A4_register_churn",
+   "n": 8
+  },
+  {
+   "run_id": "mix_04",
+   "split": "val",
+   "label": "A5_pdu_session_flood",
+   "n": 9
+  },
+  {
+   "run_id": "mix_04",
+   "split": "val",
+   "label": "benign",
+   "n": 65
+  },
+  {
+   "run_id": "mix_04",
+   "split": "val",
+   "label": "boundary",
+   "n": 8
+  },
+  {
+   "run_id": "mix_05",
+   "split": "val",
+   "label": "A1_registration_storm",
+   "n": 4
+  },
+  {
+   "run_id": "mix_05",
+   "split": "val",
+   "label": "A2_bad_credential_flood",
+   "n": 5
+  },
+  {
+   "run_id": "mix_05",
+   "split": "val",
+   "label": "benign",
+   "n": 73
+  },
+  {
+   "run_id": "mix_05",
+   "split": "val",
+   "label": "boundary",
+   "n": 8
+  },
+  {
+   "run_id": "mix_06",
+   "split": "test",
+   "label": "A2_bad_credential_flood",
+   "n": 8
+  },
+  {
+   "run_id": "mix_06",
+   "split": "test",
+   "label": "A3_unknown_subscriber_flood",
    "n": 6
+  },
+  {
+   "run_id": "mix_06",
+   "split": "test",
+   "label": "benign",
+   "n": 69
+  },
+  {
+   "run_id": "mix_06",
+   "split": "test",
+   "label": "boundary",
+   "n": 8
+  },
+  {
+   "run_id": "mix_07",
+   "split": "test",
+   "label": "A2_bad_credential_flood",
+   "n": 4
+  },
+  {
+   "run_id": "mix_07",
+   "split": "test",
+   "label": "A4_register_churn",
+   "n": 5
+  },
+  {
+   "run_id": "mix_07",
+   "split": "test",
+   "label": "benign",
+   "n": 73
+  },
+  {
+   "run_id": "mix_07",
+   "split": "test",
+   "label": "boundary",
+   "n": 8
+  },
+  {
+   "run_id": "mix_08",
+   "split": "test",
+   "label": "A1_registration_storm",
+   "n": 6
+  },
+  {
+   "run_id": "mix_08",
+   "split": "test",
+   "label": "A5_pdu_session_flood",
+   "n": 9
+  },
+  {
+   "run_id": "mix_08",
+   "split": "test",
+   "label": "benign",
+   "n": 68
+  },
+  {
+   "run_id": "mix_08",
+   "split": "test",
+   "label": "boundary",
+   "n": 8
+  },
+  {
+   "run_id": "mix_09",
+   "split": "test",
+   "label": "A3_unknown_subscriber_flood",
+   "n": 8
+  },
+  {
+   "run_id": "mix_09",
+   "split": "test",
+   "label": "A5_pdu_session_flood",
+   "n": 6
+  },
+  {
+   "run_id": "mix_09",
+   "split": "test",
+   "label": "benign",
+   "n": 68
+  },
+  {
+   "run_id": "mix_09",
+   "split": "test",
+   "label": "boundary",
+   "n": 8
+  },
+  {
+   "run_id": "mix_10",
+   "split": "test",
+   "label": "A1_registration_storm",
+   "n": 3
+  },
+  {
+   "run_id": "mix_10",
+   "split": "test",
+   "label": "A4_register_churn",
+   "n": 8
+  },
+  {
+   "run_id": "mix_10",
+   "split": "test",
+   "label": "benign",
+   "n": 72
+  },
+  {
+   "run_id": "mix_10",
+   "split": "test",
+   "label": "boundary",
+   "n": 8
   }
  ]
 }

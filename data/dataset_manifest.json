@@ -1,0 +1,35 @@
+{
+ "version": "v1",
+ "sha256": "ee7545f3ae982afedf36a78cba50ec9a3eaf2c642201c5e188d4eba3ed046db5",
+ "n_windows": 1964,
+ "window_seconds": 10,
+ "runs": [
+  "benign_01",
+  "benign_02",
+  "mix_01",
+  "mix_02",
+  "mix_03",
+  "mix_04",
+  "mix_05",
+  "mix_06",
+  "mix_07",
+  "mix_08",
+  "mix_09",
+  "mix_10"
+ ],
+ "split_counts": {
+  "embargo": 24,
+  "test": 667,
+  "train": 624,
+  "val": 649
+ },
+ "label_counts": {
+  "A1_registration_storm": 18,
+  "A2_bad_credential_flood": 25,
+  "A3_unknown_subscriber_flood": 27,
+  "A4_register_churn": 26,
+  "A5_pdu_session_flood": 29,
+  "benign": 1759,
+  "boundary": 80
+ }
+}

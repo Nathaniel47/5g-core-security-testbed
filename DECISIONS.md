@@ -124,3 +124,21 @@ A log of choices made without asking, newest first. Each entry: **Decision**, **
 - **Options:** 1) Create a GitHub repo now. 2) Wait for the user.
 - **Reasoning:** Publishing is outward-facing and needs the user's account; BUILD_STEPS says push only once a remote exists and is approved.
 - **How to reverse:** `git remote add origin <url>` when ready.
+
+## 2026-12-04: Capture campaign design
+- **Decision:** Two benign runs plus ten mixed runs (benign background with two attacks each, mixed intensities). Mixed runs go whole into val (mix_01–05) or test (mix_06–10); benign runs split 60/20/20 by time with a 6-window embargo.
+- **Options:** 1) One long run per attack. 2) Many short mixed runs. 3) Random window split.
+- **Reasoning:** Whole-run splits avoid leakage between neighbouring windows; mixed runs resemble real traffic and let every attack appear in both val and test.
+- **How to reverse:** Edit `collect/campaign.py` and `DATASET_VERSION`, re-run the dataset build.
+
+## 2026-12-04: Exporter binds loopback; Prometheus scrapes it via host.docker.internal
+- **Decision:** The score exporter listens on 127.0.0.1:9100 and Prometheus reaches it through `host.docker.internal` (verified: target `scores` is up).
+- **Options:** 1) Bind 0.0.0.0 (exposes scores to the LAN). 2) Run the exporter in a container. 3) Loopback only.
+- **Reasoning:** Loopback works with Docker Desktop and exposes nothing; a container would add an image for a 60-line script.
+- **How to reverse:** Change the bind address in `export/exporter.py`.
+
+## 2026-12-04: Grafana is opt-in and has no default password
+- **Decision:** Grafana sits behind compose profile `grafana`; `lab/grafana.ps1` refuses to start unless `FIVEGTB_GRAFANA_ADMIN_PASSWORD` is set by the user. The compose variable defaults to empty so the rest of the lab starts without it.
+- **Options:** 1) Required variable in compose (broke every other `docker compose` command). 2) Hard-coded password. 3) Opt-in script with a check.
+- **Reasoning:** No secret is ever stored in the repo, and the lab does not depend on Grafana.
+- **How to reverse:** Remove the profile and script.

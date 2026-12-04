@@ -14,7 +14,7 @@ import pandas as pd  # noqa: E402
 from sklearn.metrics import roc_auc_score  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent.parent
-META = ["window_start", "run_id", "label", "split"]
+META = ["window_start", "run_id", "label", "split", "intensity"]
 SAMPLE_COLS = ["reg_req", "auth_fail_resync", "ran_ue", "pdu_succ", "ev_amf_reg_complete",
                "distinct_ids_amf", "ev_amf_warning"]  # fmt: skip
 

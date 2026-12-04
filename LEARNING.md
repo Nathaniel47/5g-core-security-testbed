@@ -74,3 +74,15 @@ How to run and check: `powershell -File lab/up.ps1`, then `lab/health.ps1` (HEAL
 
 How to run and check: `python -m testbed5g.attacks.scenarios A2_bad_credential_flood low` (lab must be up), or inside a capture with `--attack A2_bad_credential_flood:low@600`. `pytest` checks the caps without Docker.
 
+
+## Step 5, features 2 and 3: collection, detectors, dashboard
+- **What it is.** Twelve separate capture runs (2 benign, 10 mixed) turned into 1,964 labelled 10-second windows, saved as dataset v1. Five detectors read them: three trained only on normal windows (IsolationForest, One-Class SVM, PCA reconstruction error) and two simple baselines (a fixed threshold and a rolling z-score).
+- **Why train on normal only.** Real operators rarely have labelled attacks. A detector that learns "what normal looks like" can flag things it has never seen.
+- **First honest results (test split, PR-AUC; random guessing is about 0.07).**
+  - A2 bad credentials: PCA 0.76, One-Class SVM 0.72, threshold 0.67.
+  - A3 unknown subscribers: PCA 0.95, One-Class SVM 0.85.
+  - A1, A4, A5 (storm, churn, extra sessions): everything is weak, 0.2 to 0.5.
+  - The simple threshold is hard to beat on A2/A3 and useless on A5, as expected.
+  - IsolationForest is the weakest. It splits on one feature at a time and cannot see an attack whose values sit outside the normal range on a feature it rarely picks.
+- **Caveat.** These are first numbers from one seed per run and thresholds are not tuned. Step 6 does the proper evaluation (leave-one-attack-out thresholds, several seeds, delay and false alarms per hour).
+- **Dashboard.** A small exporter publishes the latest score per detector; Prometheus scrapes it and Grafana draws it next to the lab counters. It only reads and binds to localhost.

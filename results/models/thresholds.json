@@ -1,0 +1,7 @@
+{
+ "isolation_forest": 0.6336667868468497,
+ "one_class_svm": 4.093917006521763,
+ "pca_reconstruction": 5.490373524365046,
+ "rolling_zscore": 4.414668074832319,
+ "static_threshold": 6.0
+}

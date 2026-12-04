@@ -1,0 +1,3 @@
+start,end,scenario,intensity,count,tempo_ms,ps_per_ue
+2026-12-04 17:44:52.965793610+00:00,2026-12-04 17:46:23.424497843+00:00,A3_unknown_subscriber_flood,low,8,500,0
+2026-12-04 17:50:12.976999760+00:00,2026-12-04 17:51:16.587315559+00:00,A4_register_churn,high,10,100,0

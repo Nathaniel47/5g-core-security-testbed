@@ -1,0 +1,30 @@
+{
+ "run_id": "mix_10",
+ "seed": 110,
+ "minutes": 15,
+ "start_utc": "2026-12-04T19:30:50.589679718+00:00",
+ "end_utc": "2026-12-04T19:46:10.265770435+00:00",
+ "window_seconds": 10,
+ "n_windows": 91,
+ "n_arrivals": 150,
+ "attacks": 2,
+ "containers": {
+  "fivegtb-attacker-1": "39987893b01f",
+  "fivegtb-traffic-1": "39987893b01f",
+  "fivegtb-gnb-1": "39987893b01f",
+  "fivegtb-udm-1": "d40e37c2f7d7",
+  "fivegtb-amf-1": "d40e37c2f7d7",
+  "fivegtb-ausf-1": "d40e37c2f7d7",
+  "fivegtb-nssf-1": "d40e37c2f7d7",
+  "fivegtb-pcf-1": "d40e37c2f7d7",
+  "fivegtb-smf-1": "d40e37c2f7d7",
+  "fivegtb-udr-1": "d40e37c2f7d7",
+  "fivegtb-scp-1": "d40e37c2f7d7",
+  "fivegtb-prometheus-1": "2659f4c2ebb7",
+  "fivegtb-upf-1": "d40e37c2f7d7",
+  "fivegtb-nrf-1": "d40e37c2f7d7",
+  "fivegtb-mongodb-1": "41108d183e97"
+ },
+ "healthy_at_end": true,
+ "health_at_end": []
+}
