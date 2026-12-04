@@ -140,6 +140,24 @@ services:
     mem_limit: 768m
     cpus: 1.5
     pids_limit: 1024  # caps runaway phone processes
+  attacker:
+    <<: *ran
+    # Idle container; scripted attacks (testbed5g/attacks) start phones in it with `docker exec`.
+    # It sits on the internal lab network only and can reach nothing else.
+    entrypoint: ["sleep", "infinity"]
+    init: true
+    user: root
+    networks: {lab: {ipv4_address: 172.30.0.41}}
+    depends_on: [gnb]
+    cap_add: [NET_ADMIN]
+    devices: ["/dev/net/tun:/dev/net/tun"]
+    volumes:
+      - ./scripts/attack-ue.sh:/attack-ue.sh:ro
+      - ./state/ue.yaml:/state/ue.yaml:ro
+      - ./state/ue_bad_key.yaml:/state/ue_bad_key.yaml:ro
+    mem_limit: 768m
+    cpus: 1.5
+    pids_limit: 1024
   prometheus:
     image: prom/prometheus@sha256:2659f4c2ebb718e7695cb9b25ffa7d6be64db013daba13e05c875451cf51b0d3  # v2.55.1
     networks:

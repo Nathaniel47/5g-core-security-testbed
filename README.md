@@ -25,7 +25,7 @@ Capture a labelled run (wait about 2 minutes after `up` so start-up chatter has 
 
 ```powershell
 python -m testbed5g.collect.capture benign_01 120 --seed 1                  # 120 minutes of benign traffic
-python -m testbed5g.collect.capture storm_01 10 --seed 2 --storm-at 300     # plus one registration storm
+python -m testbed5g.collect.capture storm_01 10 --seed 2 --attack A1_registration_storm:high@300   # plus one registration storm
 python -m testbed5g.collect.dataset                                         # join runs, time-blocked splits
 python -m testbed5g.collect.report                                          # results/data_report.md
 ```

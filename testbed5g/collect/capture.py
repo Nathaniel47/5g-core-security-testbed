@@ -1,6 +1,7 @@
 """Run one capture: play traffic (and optionally attacks), then collect metrics and logs.
 
-Usage: python -m testbed5g.collect.capture <run_id> <minutes> [--seed N] [--storm-at SECONDS]
+Usage: python -m testbed5g.collect.capture <run_id> <minutes> [--seed N]
+       [--attack SCENARIO:INTENSITY@SECONDS ...]
 """
 
 import argparse
@@ -14,7 +15,7 @@ from pathlib import Path
 import pandas as pd
 
 from testbed5g import config, health
-from testbed5g.attacks.storm import registration_storm
+from testbed5g.attacks.scenarios import get_attack, run_attack
 from testbed5g.collect.logs import events_frame, parse_log
 from testbed5g.collect.prom import fetch_metrics
 from testbed5g.collect.windows import build_windows
@@ -34,7 +35,15 @@ def _image_digests() -> dict:
     return dict(line.split(" ", 1) for line in out.splitlines() if " " in line)
 
 
-def capture(run_id: str, minutes: float, seed: int, storms: list[float]) -> Path:
+def parse_attack_spec(spec: str) -> tuple[str, str, float]:
+    """'A2_bad_credential_flood:low@600' -> (scenario, intensity, seconds after start)."""
+    head, _, at = spec.partition("@")
+    scenario, _, intensity = head.partition(":")
+    get_attack(scenario, intensity)  # raises for unknown attacks
+    return scenario, intensity, float(at)
+
+
+def capture(run_id: str, minutes: float, seed: int, plan: list[tuple[str, str, float]]) -> Path:
     assert_lab_network_internal()
     health.assert_healthy()
     out = ROOT / "data" / "runs" / run_id
@@ -51,18 +60,17 @@ def capture(run_id: str, minutes: float, seed: int, storms: list[float]) -> Path
         run_schedule(schedule, t0)
 
     def attacker():
-        for at in sorted(storms):
+        for scenario, intensity, at in sorted(plan, key=lambda p: p[2]):
             time.sleep(max(0, t0 + at - time.time()))
-            a, b = registration_storm()
-            attacks.append({"start": a, "end": b, "scenario": "A1_registration_storm"})
+            attacks.append(run_attack(scenario, intensity))
         done.set()
 
     th = threading.Thread(target=traffic)
     th.start()
-    if storms:
+    if plan:
         threading.Thread(target=attacker, daemon=True).start()
     th.join()
-    if storms:
+    if plan:
         done.wait(timeout=config.MAX_ATTACK_SECONDS + 120)
     time.sleep(20)  # let the last switch-offs finish and logs flush
     t1 = time.time()
@@ -75,7 +83,8 @@ def capture(run_id: str, minutes: float, seed: int, storms: list[float]) -> Path
         (raw / f"{svc}.log").write_text(text, encoding="utf-8", newline="\n")
         events += parse_log(svc, text)
     ev = events_frame(events)
-    labels = pd.DataFrame(attacks, columns=["start", "end", "scenario"])
+    cols = ["start", "end", "scenario", "intensity", "count", "tempo_ms", "ps_per_ue"]
+    labels = pd.DataFrame(attacks, columns=cols)
     for c in ("start", "end"):
         labels[c] = pd.to_datetime(labels[c], unit="s", utc=True)
     labels.to_csv(out / "labels.csv", index=False)
@@ -112,6 +121,9 @@ if __name__ == "__main__":
     ap.add_argument("run_id")
     ap.add_argument("minutes", type=float)
     ap.add_argument("--seed", type=int, default=config.SEED)
-    ap.add_argument("--storm-at", type=float, action="append", default=[])
+    ap.add_argument(
+        "--attack", action="append", default=[], metavar="SCENARIO:INTENSITY@SECONDS"
+    )
     ns = ap.parse_args()
-    print("wrote", capture(ns.run_id, ns.minutes, ns.seed, ns.storm_at), file=sys.stderr)
+    plan = [parse_attack_spec(a) for a in ns.attack]
+    print("wrote", capture(ns.run_id, ns.minutes, ns.seed, plan), file=sys.stderr)

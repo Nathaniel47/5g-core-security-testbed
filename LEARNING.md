@@ -58,3 +58,19 @@ How to run and check: `powershell -File lab/up.ps1`, wait two minutes, `python -
 - **Tested without Docker.** The health parser is tested on recorded `docker inspect` and Prometheus output, plus cases for a crashed gNB, a missing container, a failed scrape and a restart. The guard table tests from Step 3 still cover the network check, and a test reads the compose file to check every container has limits and nothing is published except Prometheus on 127.0.0.1.
 
 How to run and check: `powershell -File lab/up.ps1`, then `lab/health.ps1` (HEALTHY), `lab/ues.ps1 start 1 5`, `lab/ues.ps1 list`, `lab/ues.ps1 stop`. Stop the gNB (`docker stop fivegtb-gnb-1`) and health reports UNHEALTHY and a capture refuses to start. `pytest` and `ruff check .` pass without Docker.
+
+## Step 5, feature 1: Scripted attacks A1 to A5
+
+- **What the five attacks do.** All run in a separate `attacker` container on the sealed lab network, using simulated phones 101 to 200 (benign traffic only uses 1 to 100).
+  - *A1 registration storm:* many phones register at once. Stresses registration counters and session counts.
+  - *A2 bad-credential flood:* real subscribers with a wrong key, so authentication fails again and again (cause 20, MAC failure). Stresses authentication counters.
+  - *A3 unknown-subscriber flood:* identities that are not in the database. The core rejects them early, so only registration and reject counters move.
+  - *A4 register/deregister churn:* phones attach, detach and attach again in short cycles. Looks like normal activity but at a much higher rhythm.
+  - *A5 PDU-session flood:* a few phones each ask for many extra data sessions. Stresses the SMF and UPF, hardly touches registration.
+- **High and low intensity.** The plan warned that a loud attack is trivially detected (our first storm was separated perfectly by one counter). So each attack has a *high* version and a *low* version (fewer phones, slower pace). A low A5 is only about 20% above normal on session requests, which is the kind of case where simple thresholds should struggle.
+- **Safety by construction.** Each attack goes through `check_caps` (at most 100 phones, 120 seconds, at least 20 ms between phones, at most 15 extra sessions per phone) and the lab guard before anything runs. Tests check every defined attack against these caps and refuse oversized variants. The attacker container has no route out of the lab.
+- **Labels.** Each attack records its exact start and end (after the phones have been switched off), and the label file keeps scenario, intensity, phone count and pace.
+- **Surprises.** The PDU-session option in UERANSIM is `--dnn`, not `--apn`; a first A5 ran with zero effect until the output was read. A killed phone leaves a node file behind, so the script cleans it. Attacks overrun their nominal time by up to 30 s because starting and stopping phones takes time, which is why labels use the real end.
+
+How to run and check: `python -m testbed5g.attacks.scenarios A2_bad_credential_flood low` (lab must be up), or inside a capture with `--attack A2_bad_credential_flood:low@600`. `pytest` checks the caps without Docker.
+
