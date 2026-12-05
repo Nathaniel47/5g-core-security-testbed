@@ -1,0 +1,15 @@
+2026-12-04T05:43:55.291103672Z Open5GS daemon v2.7.7
+2026-12-04T05:43:55.291159080Z 
+2026-12-04T05:43:55.291163780Z 12/04 05:43:55.288: [app] INFO: Configuration: '/opt/open5gs/etc/open5gs/udr.yaml' (../lib/app/ogs-init.c:144)
+2026-12-04T05:43:55.291167281Z 12/04 05:43:55.289: [app] INFO: File Logging: '/opt/open5gs/var/log/open5gs/udr.log' (../lib/app/ogs-init.c:147)
+2026-12-04T05:43:55.303998245Z 12/04 05:43:55.303: [sbi] INFO: Setup NF EndPoint(fqdn) [scp:7777] (../lib/sbi/context.c:499)
+2026-12-04T05:43:55.324799343Z 12/04 05:43:55.324: [dbi] INFO: MongoDB URI: 'mongodb://mongodb/open5gs' (../lib/dbi/ogs-mongoc.c:130)
+2026-12-04T05:43:55.324977366Z 12/04 05:43:55.324: [sbi] INFO: NF Service [nudr-dr] (../lib/sbi/context.c:1985)
+2026-12-04T05:43:55.325508035Z 12/04 05:43:55.325: [sbi] INFO: nghttp2_server() [http://172.30.0.13]:7777 (../lib/sbi/nghttp2-server.c:439)
+2026-12-04T05:43:55.329251520Z 12/04 05:43:55.328: [app] INFO: UDR initialize...done (../src/udr/app.c:31)
+2026-12-04T05:43:55.331938169Z 12/04 05:43:55.331: [sbi] WARNING: Couldn't connect to server (7): Failed to connect to scp port 7777: Connection refused (../lib/sbi/client.c:767)
+2026-12-04T05:43:55.331954271Z 12/04 05:43:55.331: [sbi] WARNING: ogs_sbi_client_handler() failed [-1] (../lib/sbi/path.c:62)
+2026-12-04T05:44:06.335571086Z 12/04 05:44:06.335: [sbi] WARNING: [b192df08-efa5-41f1-85c2-31e1b79b241c] Retry registration with NRF (../lib/sbi/nf-sm.c:256)
+2026-12-04T05:44:06.474719413Z 12/04 05:44:06.474: [sbi] INFO: [b192df08-efa5-41f1-85c2-31e1b79b241c] NF registered [Heartbeat:10s] (../lib/sbi/nf-sm.c:341)
+2026-12-04T05:44:06.480954403Z 12/04 05:44:06.478: [sbi] INFO: Setup NF EndPoint(addr) [172.30.0.11:7777] (../lib/sbi/nnrf-handler.c:969)
+2026-12-04T05:44:06.480983507Z 12/04 05:44:06.478: [sbi] INFO: [b83bd9a4-efa5-41f1-8bcf-8f0423c94138] Subscription created until 2026-12-05T05:44:06.476962+00:00 [duration:86400000000,validity:86400.000000,patch:43200.000000] (../lib/sbi/nnrf-handler.c:888)

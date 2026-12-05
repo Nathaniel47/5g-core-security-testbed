@@ -16,6 +16,7 @@ venv/
 lab/state/
 data/raw/
 *.log
+!data/samples/*.log
 
 # editor / OS
 .vscode/
