@@ -108,3 +108,9 @@ How to run and check: `python -m testbed5g.attacks.scenarios A2_bad_credential_f
 - **Why Streamlit Community Cloud.** Free, deploys straight from a GitHub repo, no sign-up for visitors, no Docker needed. Hugging Face Spaces is the fallback (a Dockerfile is included). Render and Vercel suit web servers and static sites, not a Python data app. A lean `dashboard/requirements.txt` keeps the install small.
 - **Secrets.** None. The only secret in the project (the Grafana admin password) is read from an environment variable and is not part of the demo.
 - **One thing to know when demoing.** Each example is one capture, so a detector can miss it even though it does well on average (for example the plain threshold misses the PDU-session flood). That is intended: the Results tab has the honest averages.
+
+## Step 8: README and write-up
+- **What it is.** The README now leads with what was found and how to rebuild it, then the architecture, safety rules and the lab commands. `docs/writeup.md` is the longer technical account (problem, method, results, limitations, lessons). `PORTFOLIO.md` has the short card and a sentence for emailing researchers.
+- **Why the wording is careful.** Every number in these files comes from `results/results_table.md` and the limitations are repeated in the README, because the test set is small (9 to 15 attack windows per attack). The honest headline is "loud attacks are caught, quiet ones are not, and a plain rule is a strong baseline", not "ML detects 5G attacks".
+- **Licence.** The repo's own code is MIT (see DECISIONS.md); third-party images keep their own licences and are only pulled, never copied.
+- **Still yours to do.** Record the video and GIF (script in `docs/`), create the GitHub repo and push, deploy the demo (DEPLOY.md), then paste the links into README and PORTFOLIO.md.

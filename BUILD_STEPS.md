@@ -96,7 +96,7 @@ Build the public demo for "5G Core Security Testbed" and prepare it for a free t
 
 Don't explain steps in chat. Put plain-English explanations of what you built and why it matters in LEARNING.md. In chat, give me only a short summary at the end: what was built, key numbers, and any decision you need from me.
 
-## - [ ] Step 8: README & write-up
+## - [x] Step 8: README & write-up
 
 Read PLAN.md and CLAUDE.md first, and follow them. If anything below conflicts with PLAN.md, PLAN.md wins. Commit and push after each completed task.
 

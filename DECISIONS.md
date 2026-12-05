@@ -160,3 +160,9 @@ A log of choices made without asking, newest first. Each entry: **Decision**, **
 - **Options:** 1) Streamlit Community Cloud. 2) Hugging Face Spaces (Docker). 3) Render or Vercel (suited to web servers and static sites). 4) Host the lab (impossible on free tiers).
 - **Reasoning:** Fewest steps from a GitHub repo, no secrets, no sign-up for visitors. Using the simple 1% alert level in the demo avoids pretending the per-attack thresholds from the evaluation are available live.
 - **How to reverse:** Deploy the Dockerfile elsewhere; change `BENIGN_RUN`/`CONTEXT` in `dashboard/replay.py` to change examples.
+
+## 2026-12-05: MIT licence for own code; project status "Built"
+- **Decision:** Added an MIT `LICENSE` (same as the other portfolio projects) and set the portfolio spreadsheet Status for project 14 to "Built" (not "Deployed" or "Published on portfolio").
+- **Options:** 1) No licence (default: all rights reserved, blocks reuse). 2) MIT. 3) AGPL to match Open5GS/UERANSIM (not needed: they are only pulled as images).
+- **Reasoning:** Matches the user's other repos. The demo is not deployed and nothing is pushed or published yet, so "Built" is the true status; the user changes it after deploying.
+- **How to reverse:** Delete `LICENSE` and edit the README licence line; change the xlsx cell.

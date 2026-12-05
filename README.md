@@ -1,8 +1,79 @@
 # 5G Core Security Testbed
 
-A software 5G network in Docker (Open5GS core + UERANSIM simulated radio) with scripted attacks that only ever hit the lab, and anomaly detection on the core network's logs and metrics.
+A software 5G network in Docker (Open5GS core + UERANSIM simulated radio) with five scripted attacks that can only ever hit the lab, and anomaly detectors that watch the core's logs and counters.
 
-Status: Steps 1-7 done (lab, attacks, dataset, detectors, evaluation, Streamlit demo). See [PLAN.md](PLAN.md), [BUILD_STEPS.md](BUILD_STEPS.md), [DEPLOY.md](DEPLOY.md).
+**Live demo:** _not deployed yet_ (replays saved captures in the browser, no install; steps in [DEPLOY.md](DEPLOY.md)). Run it locally with `python -m streamlit run dashboard/app.py`.
+
+![Demo GIF placeholder: replaying an attack in the demo and in Grafana](docs/demo.gif)
+
+_The GIF and the demo video are recorded by the project owner; script and shot list: [docs/demo_video_script.md](docs/demo_video_script.md)._
+
+## What it found
+
+Everything is synthetic: 200 fake subscribers (test network 999/70), scripted phones, scripted attacks. 12 separate capture runs (2 benign, 10 mixed with attacks) gave 1,964 labelled 10-second windows (dataset v1). Three detectors learn only what normal traffic looks like (IsolationForest, One-Class SVM, PCA reconstruction error) and are compared with two simple baselines (a fixed threshold on registration requests and a rolling z-score). Scores are on 5 held-out test runs (564 normal windows, 63 attack windows). The threshold for each attack is chosen without seeing that attack. Full table: [results/results_table.md](results/results_table.md); limits: [results/limitations.md](results/limitations.md).
+
+| Mean over 5 attacks | PR-AUC (chance 0.02) | Recall, loud attacks | Recall, quiet attacks |
+|---|---|---|---|
+| One-Class SVM | 0.55 | 0.86 | 0.28 |
+| PCA reconstruction | 0.53 | 0.87 | 0.49 |
+| Rolling z-score | 0.46 | 0.88 | 0.23 |
+| Fixed threshold | 0.40 | 0.54 | 0.23 |
+| IsolationForest | 0.35 | 0.77 | 0.08 |
+
+- Bad-credential (A2) and unknown-subscriber (A3) floods are found well: PCA reaches PR-AUC 0.76 and 0.95. A plain threshold on registration requests is not far behind (0.67 and 0.73) and fails completely on the PDU-session flood A5 (0.04).
+- Quiet attacks are mostly missed by every detector. No detector wins everywhere.
+- A 1% false-alarm rate on 10 s windows is still about 36 alarms per hour; measured values at the chosen thresholds were 1 to 20 per hour.
+- Only 9 to 15 attack windows per attack are in the test set, so differences under about 0.15 PR-AUC are not a ranking. The ± in the table only covers 3 training seeds.
+
+![PR-AUC per attack](results/chart_pr_auc.png)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph LAB[Docker network 172.30.0.0/24, internal only]
+    DB[(MongoDB<br/>200 synthetic subscribers)] --> CORE[Open5GS core<br/>AMF SMF UPF NRF AUSF UDM ...]
+    GNB[UERANSIM gNB] <-->|NGAP / GTP-U| CORE
+    TRAF[Traffic generator<br/>benign UEs] --> GNB
+    ATK[Attacker container<br/>A1..A5 scripts] --> GNB
+    GUARD{{guard.py<br/>lab-only check}} -.-> ATK
+    GUARD -.-> TRAF
+    CORE -->|metrics| PROM[Prometheus]
+    CORE -->|logs| PARSE[Log parser]
+  end
+  PROM --> FEAT[Windowing + features<br/>10 s windows + labels]
+  PARSE --> FEAT
+  FEAT --> DATA[(data/ parquet)]
+  DATA --> MODELS[Detectors + baselines<br/>trained on normal only]
+  MODELS --> EVAL[Evaluation<br/>results/]
+  MODELS --> EXP[Score exporter] --> GRAF[Grafana, local]
+  PROM --> GRAF
+  EVAL --> ST[Streamlit demo<br/>saved files]
+```
+
+Attacks: A1 registration storm, A2 bad-credential flood, A3 unknown-subscriber flood, A4 register/deregister churn, A5 PDU-session flood, each at a high and a low intensity, capped in code. Write-up: [docs/writeup.md](docs/writeup.md). Plain-English notes for each step: [LEARNING.md](LEARNING.md); every non-trivial choice: [DECISIONS.md](DECISIONS.md).
+
+## Safety
+
+Every attack and traffic command goes through [testbed5g/guard.py](testbed5g/guard.py), which refuses any target outside 172.30.0.0/24 and refuses to run unless Docker reports that network as `internal`. Rates and counts are capped. Nothing is aimed at a real network, SIM or radio. Only Prometheus (and Grafana when you start it) is published, on 127.0.0.1.
+
+## Reproduce
+
+The saved dataset and scores rebuild every table and chart without Docker:
+
+```powershell
+python -m pip install -r requirements-dev.txt
+python -m testbed5g.models.train      # fits the detectors, writes results/scores.parquet
+python -m testbed5g.eval.evaluate     # metrics
+python -m testbed5g.eval.report       # charts and results_table.md
+pytest; ruff check .
+```
+
+New captures are not bit-identical (real software timing), which is why windows and labels are saved and versioned.
+
+## Future work
+
+More and longer capture runs with each attack at several rates (to find the detection limit); alert aggregation across windows to cut false alarms; per-attack features such as auth failures per registration; more varied normal behaviour (flash crowds, different phone settings); run-level confidence intervals once there are enough runs.
 
 ## Run the lab
 
@@ -59,4 +130,8 @@ python -m pip install -r dashboard/requirements.txt
 python -m streamlit run dashboard/app.py
 ```
 
-Deployment steps are in [DEPLOY.md](DEPLOY.md); the demo-video script is in `docs/demo_video_script.md`.
+Deployment steps are in [DEPLOY.md](DEPLOY.md).
+
+## Licence
+
+Own code: MIT, see [LICENSE](LICENSE). Third-party software is pulled as images and not copied into this repo (see the table above); synthetic data and results are free to reuse with credit.
