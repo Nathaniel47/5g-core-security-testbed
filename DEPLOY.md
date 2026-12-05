@@ -20,7 +20,7 @@ Open http://localhost:8501. The first page should load in about 2 seconds; click
 
 ```powershell
 git remote add origin https://github.com/<your-user>/5g-core-security-testbed.git
-git push -u origin master
+git push -u origin main
 ```
 
 The repo contains only synthetic data and small result files (about 4 MB). Check `git status` shows no `.env` file before pushing.
