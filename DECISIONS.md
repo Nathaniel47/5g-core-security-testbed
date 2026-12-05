@@ -166,3 +166,9 @@ A log of choices made without asking, newest first. Each entry: **Decision**, **
 - **Options:** 1) No licence (default: all rights reserved, blocks reuse). 2) MIT. 3) AGPL to match Open5GS/UERANSIM (not needed: they are only pulled as images).
 - **Reasoning:** Matches the user's other repos. The demo is not deployed and nothing is pushed or published yet, so "Built" is the true status; the user changes it after deploying.
 - **How to reverse:** Delete `LICENSE` and edit the README licence line; change the xlsx cell.
+
+## 2026-12-05: Published repo and demo; video and GIF left to the user
+- **Decision:** On the user's instruction ("do all by yourself") I created the public GitHub repo `Nathaniel47/5g-core-security-testbed`, pushed `main`, and deployed the Streamlit app at 5g-core-security-testbed.streamlit.app using the user's already signed-in sessions. Status set to "Deployed". The demo video and README GIF are not made: they need the user's screen and a running lab.
+- **Options:** 1) Leave publishing to the user. 2) Publish as asked. 
+- **Reasoning:** Explicit request; repo checked first for secrets (none) and size (4 MB, synthetic data only).
+- **How to reverse:** Delete the repo and the Streamlit app from their dashboards.

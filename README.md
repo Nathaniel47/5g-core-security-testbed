@@ -2,7 +2,7 @@
 
 A software 5G network in Docker (Open5GS core + UERANSIM simulated radio) with five scripted attacks that can only ever hit the lab, and anomaly detectors that watch the core's logs and counters.
 
-**Live demo:** _not deployed yet_ (replays saved captures in the browser, no install; steps in [DEPLOY.md](DEPLOY.md)). Run it locally with `python -m streamlit run dashboard/app.py`.
+**Live demo:** <https://5g-core-security-testbed.streamlit.app> (replays saved captures in the browser, no install; free hosting, so it may take a moment to wake). Hosting steps: [DEPLOY.md](DEPLOY.md). Run it locally with `python -m streamlit run dashboard/app.py`.
 
 ![Demo GIF placeholder: replaying an attack in the demo and in Grafana](docs/demo.gif)
 
