@@ -24,3 +24,5 @@ data/raw/
 .DS_Store
 Thumbs.db
 campaign.log
+lab_frames/
+data/runs/demo_*/

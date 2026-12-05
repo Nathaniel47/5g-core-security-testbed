@@ -4,9 +4,11 @@ A software 5G network in Docker (Open5GS core + UERANSIM simulated radio) with f
 
 **Live demo:** <https://5g-core-security-testbed.streamlit.app> (replays saved captures in the browser, no install; free hosting, so it may take a moment to wake). Hosting steps: [DEPLOY.md](DEPLOY.md). Run it locally with `python -m streamlit run dashboard/app.py`.
 
-![Demo GIF placeholder: replaying an attack in the demo and in Grafana](docs/demo.gif)
+![The demo: pick an example and replay it window by window](docs/demo.gif)
 
-_The GIF and the demo video are recorded by the project owner; script and shot list: [docs/demo_video_script.md](docs/demo_video_script.md)._
+![Grafana during a live bad-credential flood: registrations and failed authentications jump, the PCA score goes far above its alert level](docs/lab.gif)
+
+_Both GIFs are silent screen recordings made by `tools/record_demo_gif.py` and `tools/record_lab_gif.py` (the second one runs the lab for 8 minutes with one A2 attack). A narrated video script is in [docs/demo_video_script.md](docs/demo_video_script.md)._
 
 ## What it found
 

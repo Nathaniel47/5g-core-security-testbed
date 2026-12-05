@@ -8,6 +8,7 @@ Usage: python -m testbed5g.export.exporter     (needs `python -m testbed5g.model
 """
 
 import json
+import os
 import time
 from pathlib import Path
 
@@ -26,6 +27,7 @@ from testbed5g.models.baselines import RollingZScore, StaticThreshold
 ROOT = Path(__file__).resolve().parent.parent.parent
 MODELS = ROOT / "results" / "models"
 PORT = 9100
+BIND = os.environ.get("FIVEGTB_EXPORTER_BIND", "127.0.0.1")
 LAG_S = 15  # leave time for the last log lines of a window to arrive
 HISTORY_S = 360  # the rolling z-score baseline needs a few minutes of context
 
@@ -69,7 +71,7 @@ def main() -> None:
     score_g = Gauge("fivegtb_anomaly_score", "Detector score of the latest window", ["detector"])
     alert_g = Gauge("fivegtb_anomaly_alert", "1 if the score is above its threshold", ["detector"])
     thr_g = Gauge("fivegtb_anomaly_threshold", "Alert threshold of each detector", ["detector"])
-    start_http_server(PORT, addr="0.0.0.0")  # noqa: S104  (needed so the Prometheus container can reach it)
+    start_http_server(PORT, addr=BIND)
     print(f"serving scores on port {PORT}")
     while True:
         try:

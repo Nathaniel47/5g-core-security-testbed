@@ -172,3 +172,9 @@ A log of choices made without asking, newest first. Each entry: **Decision**, **
 - **Options:** 1) Leave publishing to the user. 2) Publish as asked. 
 - **Reasoning:** Explicit request; repo checked first for secrets (none) and size (4 MB, synthetic data only).
 - **How to reverse:** Delete the repo and the Streamlit app from their dashboards.
+
+## 2026-12-05: Exporter bind address corrected; GIFs recorded by script
+- **Decision:** The exporter code actually bound 0.0.0.0, contradicting the 2026-12-04 entry. It now binds 127.0.0.1 (override with `FIVEGTB_EXPORTER_BIND`); Prometheus still scrapes it through `host.docker.internal` (checked). README GIFs are recorded headlessly with Playwright on Edge by `tools/record_demo_gif.py` and `tools/record_lab_gif.py`; the lab recording uses a throwaway Grafana password that exists only in that process.
+- **Options:** 1) Keep 0.0.0.0 (exposes scores on the LAN). 2) Loopback only. 3) Hand-record GIFs.
+- **Reasoning:** Loopback works and matches the safety rules; scripted recordings are repeatable and capture nothing outside the browser page.
+- **How to reverse:** Set `FIVEGTB_EXPORTER_BIND=0.0.0.0`.
