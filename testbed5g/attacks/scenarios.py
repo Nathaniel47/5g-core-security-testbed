@@ -54,11 +54,25 @@ ATTACKS: dict[tuple[str, str], Attack] = {
     ),
     # A2: valid subscribers with a wrong key, so authentication keeps failing.
     ("A2_bad_credential_flood", "high"): Attack(
-        "A2_bad_credential_flood", "high", "ue_bad_key.yaml", KNOWN_ATTACK_FIRST, 40, 50, 10, 60,
+        "A2_bad_credential_flood",
+        "high",
+        "ue_bad_key.yaml",
+        KNOWN_ATTACK_FIRST,
+        40,
+        50,
+        10,
+        60,
         False,
     ),
     ("A2_bad_credential_flood", "low"): Attack(
-        "A2_bad_credential_flood", "low", "ue_bad_key.yaml", KNOWN_ATTACK_FIRST, 8, 500, 15, 90,
+        "A2_bad_credential_flood",
+        "low",
+        "ue_bad_key.yaml",
+        KNOWN_ATTACK_FIRST,
+        8,
+        500,
+        15,
+        90,
         False,
     ),
     # A3: identities the core has never heard of.

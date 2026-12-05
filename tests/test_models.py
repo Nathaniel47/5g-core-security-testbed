@@ -92,7 +92,7 @@ def test_rolling_zscore_uses_only_the_past():
                                          + pd.to_timedelta(np.arange(1, len(atk) + 1) * 10, "s"))],
                      ignore_index=True)  # fmt: skip
     z = RollingZScore().fit(benign).score(both)
-    assert z[-len(atk):].max() > 5 and z[:300].max() < 8
+    assert z[-len(atk) :].max() > 5 and z[:300].max() < 8
     # changing the future must not change earlier scores
     both2 = both.copy()
     both2.loc[both2.index[-5:], "reg_req"] = 500

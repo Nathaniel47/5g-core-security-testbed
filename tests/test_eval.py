@@ -45,7 +45,10 @@ def test_separable_attack_is_found_without_false_alarms():
 
 def test_attack_blocks_split_at_gaps():
     g = pd.DataFrame(
-        {"run_id": "r", "label": ["A", "A", "benign", "A"],
-         "window_start": pd.date_range("2026-01-01", periods=4, freq="10s")}  # fmt: skip
+        {
+            "run_id": "r",
+            "label": ["A", "A", "benign", "A"],
+            "window_start": pd.date_range("2026-01-01", periods=4, freq="10s"),
+        }  # fmt: skip
     )
     assert [len(b) for b in ev.attack_blocks(g, "A")] == [2, 1]

@@ -52,9 +52,7 @@ def parse_scalar(body: str) -> float | None:
 
 def parse_up(body: str) -> dict[str, bool]:
     """Scrape health per job from the result of the query `up`."""
-    return {
-        r["metric"]["job"]: r["value"][1] == "1" for r in json.loads(body)["data"]["result"]
-    }
+    return {r["metric"]["job"]: r["value"][1] == "1" for r in json.loads(body)["data"]["result"]}
 
 
 def evaluate(
@@ -99,9 +97,7 @@ def _docker_inspect() -> str:
 
 
 def _query(expr: str) -> str:
-    r = requests.get(
-        f"{config.PROMETHEUS_URL}/api/v1/query", params={"query": expr}, timeout=10
-    )
+    r = requests.get(f"{config.PROMETHEUS_URL}/api/v1/query", params={"query": expr}, timeout=10)
     r.raise_for_status()
     return r.text
 

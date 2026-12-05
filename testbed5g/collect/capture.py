@@ -121,9 +121,7 @@ if __name__ == "__main__":
     ap.add_argument("run_id")
     ap.add_argument("minutes", type=float)
     ap.add_argument("--seed", type=int, default=config.SEED)
-    ap.add_argument(
-        "--attack", action="append", default=[], metavar="SCENARIO:INTENSITY@SECONDS"
-    )
+    ap.add_argument("--attack", action="append", default=[], metavar="SCENARIO:INTENSITY@SECONDS")
     ns = ap.parse_args()
     plan = [parse_attack_spec(a) for a in ns.attack]
     print("wrote", capture(ns.run_id, ns.minutes, ns.seed, plan), file=sys.stderr)
